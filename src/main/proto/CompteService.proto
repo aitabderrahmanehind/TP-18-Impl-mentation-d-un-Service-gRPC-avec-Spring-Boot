@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+// Configuration pour la génération du code Java
+option java_package = "org.example.grpc2.stubs";
+option java_multiple_files = true;
+
+// =====================================================
+// ÉNUMÉRATIONS
+// =====================================================
+
+// Types de comptes bancaires disponibles
+enum TypeCompte {
+  COURANT = 0;   // Compte courant pour les opérations quotidiennes
+  EPARGNE = 1;   // Compte épargne pour les économies
+}
+
+// =====================================================
+// MESSAGES PRINCIPAUX
+// =====================================================
+
+// Représentation d'un compte bancaire
+message Compte {
+  string id = 1;           // Identifiant unique UUID
+  float solde = 2;         // Solde en dirhams (MAD)
+  string dateCreation = 3; // Date au format yyyy-MM-dd
+  TypeCompte type = 4;     // Type du compte
+}
+
+// Données pour créer ou modifier un compte
+message CompteRequest {
+  float solde = 1;
+  string dateCreation = 2;
+  TypeCompte type = 3;
+}
+
+// Statistiques agrégées des soldes
+message SoldeStats {
+  int32 count = 1;    // Nombre de comptes
+  float sum = 2;      // Total des soldes
+  float average = 3;  // Solde moyen
+}
+
+// =====================================================
+// REQUÊTES ET RÉPONSES
+// =====================================================
+
+// --- Liste de tous les comptes ---
+message GetAllComptesRequest {}
+
+message GetAllComptesResponse {
+  repeated Compte comptes = 1;
+}
+
+// --- Recherche par identifiant ---
+message GetCompteByIdRequest {
+  string id = 1;
+}
+
+message GetCompteByIdResponse {
+  Compte compte = 1;
+}
+
+// --- Statistiques des soldes ---
+message GetTotalSoldeRequest {}
+
+message GetTotalSoldeResponse {
+  SoldeStats stats = 1;
+}
+
+// --- Création d'un compte ---
+message SaveCompteRequest {
+  CompteRequest compte = 1;
+}
+
+message SaveCompteResponse {
+  Compte compte = 1;
+}
+
+// =====================================================
+// DÉFINITION DU SERVICE gRPC
+// =====================================================
+
+service CompteService {
+  // Récupère la liste complète des comptes
+  rpc AllComptes(GetAllComptesRequest) returns (GetAllComptesResponse);
+
+  // Récupère un compte par son identifiant
+  rpc CompteById(GetCompteByIdRequest) returns (GetCompteByIdResponse);
+
+  // Retourne les statistiques des soldes
+  rpc TotalSolde(GetTotalSoldeRequest) returns (GetTotalSoldeResponse);
+
+  // Crée un nouveau compte
+  rpc SaveCompte(SaveCompteRequest) returns (SaveCompteResponse);
+}
